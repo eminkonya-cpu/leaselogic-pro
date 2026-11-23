@@ -80,11 +80,13 @@ html[data-llp-ui="bank"] body,
 }
 
 [data-llp-ui="bank"] .llp-mobile-app-nav {
-  background: #ffffff;
-  border-top-color: var(--bank-line);
+  background: linear-gradient(180deg, var(--bank-navy-900) 0%, var(--bank-navy-950) 100%);
+  border-top: 2px solid var(--bank-gold);
+  box-shadow: 0 -10px 28px rgb(7 22 49 / 0.35);
 }
 
 [data-llp-ui="bank"] .llp-mobile-app-nav button[aria-current="page"] {
+  background: #ffffff;
   color: var(--bank-navy-900);
 }
 
