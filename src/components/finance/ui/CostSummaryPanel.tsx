@@ -1,7 +1,7 @@
 "use client";
 
 import { formatNumber } from "@/components/finance/format";
-import { sumStitchKalemlerToplam } from "@/lib/kalemlerToplam";
+import { stitchMaliyetDisplaySections } from "@/lib/kalemlerToplam";
 import { cn } from "@/lib/utils";
 
 export type CostSummarySubRow = {
@@ -51,6 +51,65 @@ function formatStitchAmount(
     return `+${abs}`;
   }
   return abs;
+}
+
+function StitchLine(props: {
+  row: CostSummaryRow;
+  bordered: boolean;
+  amountDecimals?: number;
+  currencySymbol: "€" | "₺" | "$";
+}) {
+  const { row } = props;
+  return (
+    <div
+      className={cn(
+        "border-[#c3c6d7]/50 pb-1.5",
+        props.bordered ? "border-b" : "",
+        row.tone === "midtotal"
+          ? "rounded-md bg-[#fff7ed] px-1.5 py-1 shadow-[inset_3px_0_0_0_#ea580c]"
+          : "",
+      )}
+    >
+      <div className="flex items-end justify-between gap-2">
+        <span
+          className={cn(
+            "min-w-0 text-xs text-[#434655] md:text-[13px]",
+            row.tone === "midtotal" && "font-bold text-[#9a3412]",
+          )}
+        >
+          {row.label}
+        </span>
+        <span
+          className={cn(
+            "shrink-0 text-xs font-semibold tabular-nums md:text-[13px]",
+            row.tone === "midtotal"
+              ? "font-bold text-[#9a3412]"
+              : row.tone === "negative" || row.value < 0
+                ? "text-red-600"
+                : row.tone === "positive"
+                  ? "text-emerald-700"
+                  : "",
+          )}
+        >
+          {formatStitchAmount(row.value, row.tone, props.amountDecimals)}{" "}
+          {props.currencySymbol}
+        </span>
+      </div>
+      {row.subRows?.map((sub, subIndex) => (
+        <div
+          key={`${sub.label}-${subIndex}`}
+          className="mt-1 flex items-end justify-between gap-2 pl-3"
+        >
+          <span className="min-w-0 text-[11px] font-medium leading-snug text-[#565e74] md:text-xs">
+            {sub.label}
+          </span>
+          <span className="shrink-0 text-[11px] font-semibold tabular-nums text-[#434655] md:text-xs">
+            {formatMoney(sub.value, props.amountDecimals)} {props.currencySymbol}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function CostDistributionChart(props: {
@@ -185,66 +244,29 @@ export default function CostSummaryPanel(props: {
   const stitch = props.layout === "stitch";
   const split = props.layout === "split";
   const detailed = props.layout === "detailed";
-  const lineRows = stitch
-    ? props.rows.filter((r) => r.tone !== "subtotal")
-    : props.rows;
-  const kalemlerToplam = stitch ? sumStitchKalemlerToplam(props.rows) : 0;
+  const stitchSections = stitch
+    ? stitchMaliyetDisplaySections(props.rows)
+    : null;
+  const kalemlerToplam = stitchSections?.kalemlerToplam ?? 0;
   const showKalemlerToplam = stitch && kalemlerToplam > 0.005;
+  const stitchItemRows = stitchSections?.items ?? [];
+  const stitchSupportRows = stitchSections?.support ?? [];
 
   if (stitch) {
     return (
       <div className="llp-cost-panel flex flex-col gap-2 text-[13px] text-[#0b1c30] md:text-sm">
-        {lineRows.map((row, index) => (
-          <div
+        {stitchItemRows.map((row, index) => (
+          <StitchLine
             key={`${row.label}-${index}`}
-            className={cn(
-              "border-[#c3c6d7]/50 pb-1.5",
-              index < lineRows.length - 1 || showKalemlerToplam ? "border-b" : "",
-              row.tone === "midtotal"
-                ? "rounded-md bg-[#fff7ed] px-1.5 py-1 shadow-[inset_3px_0_0_0_#ea580c]"
-                : "",
-            )}
-          >
-            <div className="flex items-end justify-between gap-2">
-              <span
-                className={cn(
-                  "min-w-0 text-xs text-[#434655] md:text-[13px]",
-                  row.tone === "midtotal" && "font-bold text-[#9a3412]",
-                )}
-              >
-                {row.label}
-              </span>
-              <span
-                className={cn(
-                  "shrink-0 text-xs font-semibold tabular-nums md:text-[13px]",
-                  row.tone === "midtotal"
-                    ? "font-bold text-[#9a3412]"
-                    : row.tone === "negative" || row.value < 0
-                      ? "text-red-600"
-                      : row.tone === "positive"
-                        ? "text-emerald-700"
-                        : "",
-                )}
-              >
-                {formatStitchAmount(row.value, row.tone, props.amountDecimals)}{" "}
-                {props.currencySymbol}
-              </span>
-            </div>
-            {row.subRows?.map((sub, subIndex) => (
-              <div
-                key={`${sub.label}-${subIndex}`}
-                className="mt-1 flex items-end justify-between gap-2 pl-3"
-              >
-                <span className="min-w-0 text-[11px] font-medium leading-snug text-[#565e74] md:text-xs">
-                  {sub.label}
-                </span>
-                <span className="shrink-0 text-[11px] font-semibold tabular-nums text-[#434655] md:text-xs">
-                  {formatMoney(sub.value, props.amountDecimals)}{" "}
-                  {props.currencySymbol}
-                </span>
-              </div>
-            ))}
-          </div>
+            row={row}
+            bordered={
+              index < stitchItemRows.length - 1 ||
+              showKalemlerToplam ||
+              stitchSupportRows.length > 0
+            }
+            amountDecimals={props.amountDecimals}
+            currencySymbol={props.currencySymbol}
+          />
         ))}
         {showKalemlerToplam ? (
           <div className="flex items-end justify-between gap-2 border-b border-[#c3c6d7]/80 pb-1.5">
@@ -257,6 +279,15 @@ export default function CostSummaryPanel(props: {
             </span>
           </div>
         ) : null}
+        {stitchSupportRows.map((row, index) => (
+          <StitchLine
+            key={`${row.label}-${index}`}
+            row={row}
+            bordered={index < stitchSupportRows.length - 1}
+            amountDecimals={props.amountDecimals}
+            currencySymbol={props.currencySymbol}
+          />
+        ))}
         <div className="llp-cost-total-box mt-1 rounded-lg border border-[#2563eb]/20 bg-[#eff4ff] p-3 max-lg:p-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-bold text-[#0b1c30] max-lg:text-xs">

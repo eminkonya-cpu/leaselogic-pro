@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  stitchMaliyetDisplaySections,
   sumKalemlerToplam,
   sumStitchKalemlerToplam,
 } from "@/lib/kalemlerToplam";
@@ -55,5 +56,47 @@ describe("sumStitchKalemlerToplam", () => {
         { label: "Toplam", value: 101590, tone: "subtotal" },
       ]),
     ).toBe(3590);
+  });
+});
+
+describe("stitchMaliyetDisplaySections", () => {
+  it("puts Fabrika/MAATS after kalemler toplamı on reverse", () => {
+    const { items, kalemlerToplam, support } = stitchMaliyetDisplaySections([
+      { label: "Müşteri toplam ödemesi", value: 135500, tone: "emphasis" },
+      { label: "Kasko", value: -3252, tone: "negative" },
+      { label: "Masraflar", value: -1600, tone: "negative" },
+      { label: "Vade farkı", value: -6257.71, tone: "negative" },
+      { label: "Katkı payı", value: -11109.71, tone: "midtotal" },
+      { label: "İthalat", value: -2100, tone: "negative" },
+      { label: "Fabrika desteği", value: 3000, tone: "positive" },
+      { label: "Bulunan makine bedeli (destekli)", value: 125290.29, tone: "subtotal" },
+    ]);
+    expect(items.map((r) => r.label)).toEqual([
+      "Müşteri toplam ödemesi",
+      "Kasko",
+      "Masraflar",
+      "Vade farkı",
+      "Katkı payı",
+      "İthalat",
+    ]);
+    expect(kalemlerToplam).toBeCloseTo(13209.71, 2);
+    expect(support.map((r) => r.label)).toEqual(["Fabrika desteği"]);
+  });
+
+  it("puts Fabrika/MAATS after kalemler on forward", () => {
+    const { items, kalemlerToplam, support } = stitchMaliyetDisplaySections([
+      { label: "Makine bedeli", value: 100000 },
+      { label: "Kasko", value: 3090, tone: "positive" },
+      { label: "Finansman maliyeti (vade farkı)", value: 500 },
+      { label: "Fabrika desteği", value: -2000, tone: "negative" },
+      { label: "MAATS desteği", value: -1000, tone: "negative" },
+      { label: "Toplam", value: 100590, tone: "subtotal" },
+    ]);
+    expect(items.at(-1)?.label).toBe("Finansman maliyeti (vade farkı)");
+    expect(kalemlerToplam).toBe(3590);
+    expect(support.map((r) => r.label)).toEqual([
+      "Fabrika desteği",
+      "MAATS desteği",
+    ]);
   });
 });

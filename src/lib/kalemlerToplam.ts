@@ -44,3 +44,29 @@ export function sumStitchKalemlerToplam(
     }),
   );
 }
+
+/** Destek satırlarını kalemlerin sonuna ayırır; toplam destegi içermez. */
+export function splitSupportRows<T extends { label: string }>(
+  rows: T[],
+): { items: T[]; support: T[] } {
+  const items: T[] = [];
+  const support: T[] = [];
+  for (const row of rows) {
+    if (isFinancingSupportLabel(row.label)) support.push(row);
+    else items.push(row);
+  }
+  return { items, support };
+}
+
+/** Ekran maliyet özeti sırası: kalemler → kalemler toplamı → Fabrika/MAATS. */
+export function stitchMaliyetDisplaySections<
+  T extends { label: string; value: number; tone?: string },
+>(rows: T[]): { items: T[]; kalemlerToplam: number; support: T[] } {
+  const lineRows = rows.filter((row) => row.tone !== "subtotal");
+  const { items, support } = splitSupportRows(lineRows);
+  return {
+    items,
+    kalemlerToplam: sumStitchKalemlerToplam(rows),
+    support,
+  };
+}
