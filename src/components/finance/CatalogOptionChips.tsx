@@ -63,11 +63,7 @@ export default function CatalogOptionChips(props: {
   const heading = props.heading ?? "Opsiyonlar";
   const showHeading = heading.length > 0;
 
-  const renderChip = (
-    group: GraceBalloonOptionGroup,
-    item: CatalogItem,
-    fitRow = false,
-  ) => {
+  const renderChip = (group: GraceBalloonOptionGroup, item: CatalogItem) => {
     const selected = isCatalogItemSelected(
       props.selection,
       group.id,
@@ -75,6 +71,7 @@ export default function CatalogOptionChips(props: {
       categories,
     );
     const label = graceBalloonOptionLabel(item, { compact: true });
+    const isHours = group.id === "maintenance";
     return (
       <button
         key={`${group.id}:${item.id}`}
@@ -88,14 +85,12 @@ export default function CatalogOptionChips(props: {
         className={cn(
           CALC_CHIP_BASE_CLS,
           CALC_FOCUS_RING,
-          "inline-flex h-8 items-center gap-1.5 whitespace-nowrap text-[11px]",
-          fitRow
-            ? "min-w-0 flex-1 justify-center px-2"
-            : "max-w-full px-2.5",
+          "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 text-[11px]",
+          isHours ? "h-9" : "h-8",
           calcChipStateCls(selected),
         )}
       >
-        <span className="truncate">{label}</span>
+        <span className="font-bold">{label}</span>
         <span className="tabular-nums opacity-80">
           {formatNumber(item.priceEuro, { decimals: 0 })} €
         </span>
@@ -139,14 +134,11 @@ export default function CatalogOptionChips(props: {
               hint={single ? "tek seçim" : undefined}
             />
             <div
-              className={cn(
-                CALC_CHIP_GROUP_CLS,
-                single && "flex-nowrap gap-1.5",
-              )}
+              className={CALC_CHIP_GROUP_CLS}
               role="group"
               aria-label={group.title}
             >
-              {group.items.map((item) => renderChip(group, item, single))}
+              {group.items.map((item) => renderChip(group, item))}
             </div>
           </div>
         );

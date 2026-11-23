@@ -52,6 +52,7 @@ import type {
   Session,
   SupabaseClient,
 } from "@supabase/supabase-js";
+import { MobileAppNav } from "@/components/app/MobileAppNav";
 import {
   LoaderCircle,
   Landmark,
@@ -136,7 +137,7 @@ async function checkAuthorizedAccess(
 
 function StitchFooter() {
   return (
-    <footer className="mt-8 border-t border-[#c3c6d7] bg-white">
+    <footer className="mt-8 hidden border-t border-[#c3c6d7] bg-white lg:block">
       <div className="app-shell flex flex-col items-center justify-between gap-4 py-8 md:flex-row">
         <span className="text-center text-sm font-semibold text-[#0b1c30] md:text-left">
           © {new Date().getFullYear()} LeaseLogic Pro. Hesaplamalar bilgilendirme
@@ -227,22 +228,28 @@ export function CalculatorApp({
     <BankUiProvider>
     <ReportAuthorProvider name={preparedBy}>
       <header className="llp-app-header sticky top-0 z-50 border-b border-[#c3c6d7] bg-[#f8f9ff]">
-        <div className="app-shell py-3 max-lg:py-3">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <span className="llp-brand-mark hidden" aria-hidden>
+        <div className="app-shell py-3 max-lg:py-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <img
+                src="/icons/apple-touch-icon.png"
+                alt=""
+                className="h-8 w-8 rounded-[9px] lg:hidden"
+              />
+              <span className="llp-brand-mark hidden lg:inline-flex" aria-hidden>
                 <Landmark className="h-4 w-4" />
               </span>
-              <h1 className="text-base font-bold text-[#0b1c30] md:text-lg">
-                Finansman Hesaplayıcı
+              <h1 className="truncate text-base font-bold text-[#0b1c30] md:text-lg">
+                <span className="lg:hidden">LeaseLogic Pro</span>
+                <span className="hidden lg:inline">Finansman Hesaplayıcı</span>
               </h1>
-              <span className="llp-app-tagline hidden text-xs font-medium text-[#434655] sm:inline md:text-[13px]">
+              <span className="llp-app-tagline hidden text-xs font-medium text-[#434655] md:inline md:text-[13px]">
                 Makine Finansmanı Maliyet Analizi
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs sm:justify-end">
-              <BankUiThemeToggle className="max-md:order-last max-md:w-full max-md:justify-center" />
+            <div className="flex shrink-0 items-center gap-2 text-xs">
+              <BankUiThemeToggle className="hidden md:flex" />
               {canEditCatalog ? (
                 <Button
                   type="button"
@@ -259,22 +266,23 @@ export function CalculatorApp({
                     : "Hesaplayıcıya dön"}
                 </Button>
               ) : null}
-              <span className="llp-user-chip hidden items-center gap-2 rounded-full bg-[#eff4ff] px-2.5 py-1 text-[11px] font-semibold text-[#0b1c30] sm:inline-flex md:text-xs">
+              <span className="llp-user-chip hidden items-center gap-2 rounded-full bg-[#eff4ff] px-2.5 py-1 text-[11px] font-semibold text-[#0b1c30] md:inline-flex md:text-xs">
                 <UserCircle className="h-4 w-4 text-[#004ac6]" aria-hidden />
                 {userEmail}
               </span>
               <Button
                 type="button"
-                className="llp-signout h-8 gap-1.5 text-xs font-semibold bg-[#004ac6] hover:bg-[#2563eb]"
+                className="llp-signout h-8 gap-1.5 text-xs font-semibold bg-[#004ac6] hover:bg-[#2563eb] max-lg:w-8 max-lg:px-0"
                 onClick={onSignOut}
                 disabled={isSigningOut}
+                aria-label="Çıkış Yap"
               >
                 {isSigningOut ? (
                   <LoaderCircle className="animate-spin" aria-hidden />
                 ) : (
                   <LogOut className="h-4 w-4" aria-hidden />
                 )}
-                Çıkış Yap
+                <span className="max-lg:hidden">Çıkış Yap</span>
               </Button>
             </div>
           </div>
@@ -282,8 +290,8 @@ export function CalculatorApp({
           {appView === "calculator" ? (
             <div
               className={cn(
-                "llp-mode-tabs mt-3 w-full max-lg:mt-2",
                 CALC_CHIP_GROUP_CLS,
+                "llp-mode-tabs mt-3 hidden w-full lg:flex",
               )}
             >
               <button
@@ -343,6 +351,9 @@ export function CalculatorApp({
 
       <StitchFooter />
       <AppFooter />
+      {appView === "calculator" ? (
+        <MobileAppNav mode={mode} onModeChange={setMode} />
+      ) : null}
         </>
       )}
     </ReportAuthorProvider>
@@ -353,9 +364,14 @@ export function CalculatorApp({
 
 function SessionRestoringScreen() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-gradient-to-b from-sky-50 via-white to-blue-50">
-      <LoaderCircle className="h-8 w-8 animate-spin text-[#004ac6]" aria-hidden />
-      <span className="text-sm font-semibold text-slate-500">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-[#0B1F44] pt-[env(safe-area-inset-top)]">
+      <img
+        src="/icons/apple-touch-icon.png"
+        alt=""
+        className="h-16 w-16 rounded-2xl"
+      />
+      <LoaderCircle className="h-6 w-6 animate-spin text-[#D6A93A]" aria-hidden />
+      <span className="text-sm font-semibold text-white/80">
         Oturum kontrol ediliyor
       </span>
     </div>
@@ -639,33 +655,31 @@ export function HomeClient() {
   }
 
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-sky-50 via-white to-blue-50">
-      <header className="border-b border-white/10 bg-gradient-to-r from-[#0a2440] via-[#0c2e53] to-[#114579] text-white shadow-xl">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-300/15 ring-1 ring-amber-200/30 shadow-lg">
-            <span className="text-lg font-extrabold text-amber-200" aria-hidden>
-              🧮
-            </span>
-          </div>
+    <div className="min-h-dvh bg-[#EEF1F6]">
+      <header className="border-b-2 border-[#D6A93A] bg-gradient-to-r from-[#071631] via-[#0B1F44] to-[#12305F] pt-[env(safe-area-inset-top)] text-white">
+        <div className="mx-auto flex max-w-md items-center gap-3 px-4 py-4">
+          <img
+            src="/icons/apple-touch-icon.png"
+            alt=""
+            className="h-10 w-10 rounded-[10px]"
+          />
           <div className="leading-tight">
-            <div className="text-base font-extrabold tracking-wide">
-              Finansman Hesaplayici <span className="text-white/80">| Emin KONYA</span>
-            </div>
-            <div className="text-xs font-bold text-cyan-100/90">
-              Sifreli kullanim icin giris gerekiyor
+            <div className="text-base font-bold tracking-tight">LeaseLogic Pro</div>
+            <div className="text-xs font-medium text-[#A9B8D0]">
+              Giriş için yetkili hesap gerekir
             </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto flex min-h-[calc(100dvh-88px)] max-w-6xl items-center justify-center px-4 py-8">
-        <div className="w-full max-w-md">
-          <Card className="border-slate-200 bg-white/95 shadow-xl">
+      <main className="mx-auto flex min-h-[calc(100dvh-88px)] max-w-md items-center px-4 py-8">
+        <div className="w-full">
+          <Card className="border-[#DDE3EC] bg-white shadow-sm">
             <CardHeader className="space-y-2 pb-2">
               <LoginRatesBar />
-              <CardTitle>Giris Yap</CardTitle>
+              <CardTitle>Giriş Yap</CardTitle>
               <CardDescription>
-                Yonetici tarafindan tanimlanan hesap bilgilerinle oturum ac.
+                Yönetici tarafından tanımlanan hesap bilgilerinizle oturum açın.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -685,6 +699,7 @@ export function HomeClient() {
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="ornek@firma.com"
                     required
+                    className="h-11"
                   />
                 </div>
 
@@ -693,7 +708,7 @@ export function HomeClient() {
                     htmlFor="password"
                     className="text-sm font-bold text-slate-700"
                   >
-                    Sifre
+                    Şifre
                   </label>
                   <Input
                     id="password"
@@ -701,8 +716,9 @@ export function HomeClient() {
                     autoComplete="current-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Sifrenizi girin"
+                    placeholder="Şifrenizi girin"
                     required
+                    className="h-11"
                   />
                 </div>
 
@@ -711,7 +727,7 @@ export function HomeClient() {
                     <ShieldAlert aria-hidden />
                     <AlertTitle>
                       {authState === "inactive"
-                        ? "Erisim kapali"
+                        ? "Erişim kapalı"
                         : "Bilgilendirme"}
                     </AlertTitle>
                     <AlertDescription>{message}</AlertDescription>
@@ -720,13 +736,13 @@ export function HomeClient() {
 
                 <Button
                   type="submit"
-                  className="w-full"
+                  className="h-11 w-full bg-[#0B1F44] text-white hover:bg-[#12305F]"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
                     <LoaderCircle className="animate-spin" aria-hidden />
                   ) : null}
-                  Giris Yap
+                  Giriş Yap
                 </Button>
               </form>
             </CardContent>

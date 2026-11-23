@@ -79,6 +79,19 @@ html[data-llp-ui="bank"] body,
   background: rgb(255 255 255 / 0.1);
 }
 
+[data-llp-ui="bank"] .llp-mobile-app-nav {
+  background: #ffffff;
+  border-top-color: var(--bank-line);
+}
+
+[data-llp-ui="bank"] .llp-mobile-app-nav button[aria-current="page"] {
+  color: var(--bank-navy-900);
+}
+
+[data-llp-ui="bank"] .llp-mobile-app-nav button[aria-current="page"] svg {
+  color: var(--bank-navy-900);
+}
+
 [data-llp-ui="bank"] .llp-app-header button[data-slot="button"]:not(.llp-signout) {
   background: rgb(255 255 255 / 0.06);
   border-color: rgb(255 255 255 / 0.2);
