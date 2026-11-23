@@ -215,9 +215,19 @@
     gap: 0.625rem;
   }
 
-  .finance-mobile-tight .finance-field-grid input {
-    height: 2.125rem;
-    font-size: 0.875rem;
+  /* iOS, 16px altındaki inputa dokununca sayfayı zoom’lar. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+    line-height: 1.25;
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+
+  textarea {
+    height: auto !important;
+    min-height: 44px !important;
   }
 }
 
