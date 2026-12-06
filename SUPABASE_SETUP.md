@@ -1,6 +1,10 @@
 ## Supabase Kurulumu
 
-Bu proje `Supabase Auth` ile e-posta + sifre girisi kullanir. Kullanici uygulamaya girdikten sonra `authorized_users` tablosunda aktif olup olmadigi kontrol edilir.
+Bu proje `Supabase Auth` ile e-posta + sifre girisi kullanir. Oturum cerezde tutulur (`@supabase/ssr`).
+
+- `src/proxy.ts` her sayfa isteginde oturumu sunucuda yeniler; oturum yoksa `/login` sayfasina yonlendirir.
+- Ana sayfa (`src/app/page.tsx`) sunucuda `authorized_users` tablosunda aktif kayit arar; yoksa hesaplayicilar hic gonderilmez, `/login` acilir.
+- Veritabani tarafinda RLS kurallari `supabase-rls-hardening.sql` dosyasindadir.
 
 ### 1. SQL Editor'de tabloyu olustur
 
@@ -58,3 +62,7 @@ where lower(email) = lower('sizin@eposta.com');
 
 Tabloda kayit yoksa varsayilan liste (`catalogPrices.ts`) kullanilir; ilk kayit tum kullanicilara acilir.
 
+
+### 6. RLS sertlestirme
+
+`supabase-rls-hardening.sql` dosyasini SQL Editor'de bir kez calistir. Fiyat listesini (`catalog_config`) yalnizca `authorized_users` tablosunda aktif olan kullanicilar okuyabilir; duzenleme yalnizca `can_edit_catalog = true` olanlara aciktir.
