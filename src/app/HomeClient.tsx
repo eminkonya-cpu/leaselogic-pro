@@ -108,7 +108,7 @@ async function checkAuthorizedAccess(
       allowed: false,
       transient: true,
       reason:
-        "Yetki tablosu okunamadi. Once `SUPABASE_SETUP.md` icindeki SQL adimini tamamla.",
+        "Yetki tablosu okunamadi. Once `supabase-authorized-users.sql` adimini tamamla (README > Supabase kurulumu).",
     };
   }
 
@@ -116,7 +116,7 @@ async function checkAuthorizedAccess(
     return {
       allowed: false,
       reason:
-        "Bu e-posta yetki listesinde yok. Supabase > Table Editor > authorized_users tablosuna ekleyin (is_active = true). Detay: SUPABASE_SETUP.md",
+        "Bu e-posta yetki listesinde yok. Supabase > Table Editor > authorized_users tablosuna ekleyin (is_active = true). Detay: PROJE_NOTLARI.md",
     };
   }
 
