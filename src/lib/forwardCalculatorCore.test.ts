@@ -166,7 +166,6 @@ describe("forward segment calculations", () => {
 
   it("financing support lowers customer total vs no support", () => {
     const base = runCalc();
-    const supported = runCalc({ expenses: {} });
     const withSupport = computeMonthlyForwardCalc({
       machinePriceEuro: 100_000,
       euroRate: 50,

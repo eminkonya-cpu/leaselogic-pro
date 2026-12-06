@@ -48,6 +48,14 @@ export default function FinanceCatalogExpensePanel(props: {
     mode: ExtraCostPaymentMode,
   ) => void;
 }) {
+  const {
+    expenses,
+    onExpensesChange,
+    onPaymentModeChange,
+    machinePriceEuro,
+    term,
+    paymentFrequency,
+  } = props;
   const { serviceFees } = useCatalogCategories();
   const [feeModes, setFeeModes] = usePersistentState<ServiceFeeModes>(
     props.modesStorageKey,
@@ -55,16 +63,16 @@ export default function FinanceCatalogExpensePanel(props: {
   );
 
   const amounts = useMemo(
-    () => financeExpensesToPanelAmounts(props.expenses),
-    [props.expenses],
+    () => financeExpensesToPanelAmounts(expenses),
+    [expenses],
   );
 
-  const kaskoMonths = termToKaskoMonths(props.term, props.paymentFrequency);
+  const kaskoMonths = termToKaskoMonths(term, paymentFrequency);
   const autoKaskoTotal = computeKaskoTotalForTerm(
-    props.machinePriceEuro,
+    machinePriceEuro,
     serviceFees.kaskoPercentOfMachine,
-    props.term,
-    props.paymentFrequency,
+    term,
+    paymentFrequency,
   );
 
   useEffect(() => {
@@ -75,30 +83,30 @@ export default function FinanceCatalogExpensePanel(props: {
     if (!hasAuto) return;
 
     const next = syncFinanceExpensesFromModes({
-      expenses: props.expenses,
+      expenses,
       modes: feeModes,
       amounts,
-      machinePriceEuro: props.machinePriceEuro,
+      machinePriceEuro,
       kaskoPercent: serviceFees.kaskoPercentOfMachine,
       fileFeeEuro: serviceFees.fileFeeEuro,
       importCostEuro: serviceFees.importCostEuro,
-      term: props.term,
-      paymentFrequency: props.paymentFrequency,
+      term,
+      paymentFrequency,
     });
 
-    if (JSON.stringify(next) !== JSON.stringify(props.expenses)) {
-      props.onExpensesChange(next);
+    if (JSON.stringify(next) !== JSON.stringify(expenses)) {
+      onExpensesChange(next);
     }
   }, [
     feeModes,
-    props.machinePriceEuro,
-    props.term,
-    props.paymentFrequency,
+    machinePriceEuro,
+    term,
+    paymentFrequency,
     serviceFees.kaskoPercentOfMachine,
     serviceFees.fileFeeEuro,
     serviceFees.importCostEuro,
-    props.onExpensesChange,
-    props.expenses,
+    onExpensesChange,
+    expenses,
     amounts,
   ]);
 
@@ -107,18 +115,18 @@ export default function FinanceCatalogExpensePanel(props: {
       if (key === "attachmentCost") return;
       setFeeModes((prev) => ({ ...prev, [key]: mode }));
 
-      let next = { ...props.expenses };
+      let next = { ...expenses };
       if (key === "kasko") {
         if (mode === "off") next = clearKaskoExpenses(next);
         else if (mode === "auto") {
           next = applyKaskoSplitToExpenses(
             next,
-            props.machinePriceEuro,
+            machinePriceEuro,
             serviceFees.kaskoPercentOfMachine,
-            props.term,
-            props.paymentFrequency,
+            term,
+            paymentFrequency,
           );
-          props.onPaymentModeChange?.("totalInsurance", "financed");
+          onPaymentModeChange?.("totalInsurance", "financed");
         }
       } else if (key === "fileFee") {
         next.leasingCost =
@@ -127,7 +135,7 @@ export default function FinanceCatalogExpensePanel(props: {
             : mode === "auto"
               ? serviceFees.fileFeeEuro
               : next.leasingCost;
-        if (mode === "auto") props.onPaymentModeChange?.("fileFee", "financed");
+        if (mode === "auto") onPaymentModeChange?.("fileFee", "financed");
       } else if (key === "importCost") {
         next.importCost =
           mode === "off"
@@ -135,17 +143,17 @@ export default function FinanceCatalogExpensePanel(props: {
             : mode === "auto"
               ? serviceFees.importCostEuro
               : next.importCost;
-        if (mode === "auto") props.onPaymentModeChange?.("importCost", "cash");
+        if (mode === "auto") onPaymentModeChange?.("importCost", "cash");
       }
-      props.onExpensesChange(next);
+      onExpensesChange(next);
     },
     [
-      props.expenses,
-      props.onExpensesChange,
-      props.onPaymentModeChange,
-      props.machinePriceEuro,
-      props.term,
-      props.paymentFrequency,
+      expenses,
+      onExpensesChange,
+      onPaymentModeChange,
+      machinePriceEuro,
+      term,
+      paymentFrequency,
       serviceFees,
       setFeeModes,
     ],
@@ -156,7 +164,7 @@ export default function FinanceCatalogExpensePanel(props: {
       field: "totalInsurance" | "fileFee" | "importCost" | "attachmentCost",
       value: number,
     ) => {
-      let next = { ...props.expenses };
+      let next = { ...expenses };
       if (field === "totalInsurance") {
         next = applyManualKaskoTotal(next, value);
       } else if (field === "fileFee") {
@@ -164,9 +172,9 @@ export default function FinanceCatalogExpensePanel(props: {
       } else if (field === "importCost") {
         next.importCost = value;
       }
-      props.onExpensesChange(next);
+      onExpensesChange(next);
     },
-    [props.expenses, props.onExpensesChange],
+    [expenses, onExpensesChange],
   );
 
   return (
@@ -175,7 +183,7 @@ export default function FinanceCatalogExpensePanel(props: {
       hideAttachment
       hideTitle={props.hideTitle}
       className={props.className}
-      machinePriceEuro={props.machinePriceEuro}
+      machinePriceEuro={machinePriceEuro}
       fees={serviceFees}
       modes={feeModes}
       amounts={amounts}
@@ -189,7 +197,7 @@ export default function FinanceCatalogExpensePanel(props: {
       inputClassName={props.inputClassName}
       onSetMode={handleSetMode}
       onAmountChange={handleAmountChange}
-      onPaymentModeChange={props.onPaymentModeChange ?? (() => {})}
+      onPaymentModeChange={onPaymentModeChange ?? (() => {})}
     />
   );
 }

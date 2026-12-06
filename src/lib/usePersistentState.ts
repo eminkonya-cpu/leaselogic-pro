@@ -16,6 +16,8 @@ export function usePersistentState<T>(key: string, defaultValue: T) {
     try {
       const rawValue = window.localStorage.getItem(key);
       if (rawValue != null) {
+        // SSR ile uyumlu olması için kayıtlı değer ilk boyamadan önce burada okunur.
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage'dan tek seferlik hidrasyon
         setState(JSON.parse(rawValue) as T);
       }
     } catch {

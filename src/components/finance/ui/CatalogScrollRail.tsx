@@ -12,12 +12,15 @@ export function CatalogScrollRail(props: {
   observeKey?: string;
 }) {
   const [show, setShow] = useState(false);
+  // Kapatılınca görünürlüğü render sırasında sıfırla (effect içinde setState yerine).
+  const [prevEnabled, setPrevEnabled] = useState(props.enabled);
+  if (prevEnabled !== props.enabled) {
+    setPrevEnabled(props.enabled);
+    if (!props.enabled) setShow(false);
+  }
 
   useEffect(() => {
-    if (!props.enabled) {
-      setShow(false);
-      return;
-    }
+    if (!props.enabled) return;
     let observer: IntersectionObserver | null = null;
     let target: HTMLElement | null = null;
 

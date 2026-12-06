@@ -145,7 +145,7 @@ export default function ForwardCalculatorLayout(props: {
     : props.params.machinePriceEuro;
 
   const catalogAmount = useCallback(
-    (line: (typeof props.calc.catalogLines)[number]) =>
+    (line: CalcSlice["catalogLines"][number]) =>
       isTry ? line.priceEuro * rate : line.priceEuro,
     [isTry, rate],
   );

@@ -105,7 +105,7 @@ export default function AnnualForwardCalculator(props: {
     () => ({ ...sharedParams, euroRate, term: clampAnnualTermYears(term) }),
     [sharedParams, euroRate, term],
   );
-  const supportSplit = resolveSupportSplit(params);
+  const supportSplit = useMemo(() => resolveSupportSplit(params), [params]);
 
   const handleParamChange = (key: string, value: string | number) => {
     if (key === "euroRate") {
@@ -312,7 +312,6 @@ export default function AnnualForwardCalculator(props: {
     display,
     expenses,
     extraCostModes,
-    params.financingSupportEuro,
     params.downPaymentEuro,
     params.euroInterest,
     params.euroRate,
@@ -321,6 +320,7 @@ export default function AnnualForwardCalculator(props: {
     params.machinePriceEuro,
     params.tlInterest,
     pdfCurrency,
+    supportSplit,
     tabLabel,
     termYears,
   ]);
