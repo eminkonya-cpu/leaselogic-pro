@@ -347,22 +347,8 @@ export default function CostSummaryPanel(props: {
     );
   }
 
-  const segTotal =
-    props.segments?.reduce((s, x) => s + Math.max(0, x.value), 0) ?? 0;
   const activeSegments =
     props.segments?.filter((s) => s.value > 0) ?? [];
-
-  let gradient = "conic-gradient(#e2e8f0 0deg 360deg)";
-  if (segTotal > 0 && activeSegments.length) {
-    let acc = 0;
-    const parts = activeSegments.map((seg) => {
-      const pct = (Math.max(0, seg.value) / segTotal) * 360;
-      const start = acc;
-      acc += pct;
-      return `${seg.color} ${start}deg ${acc}deg`;
-    });
-    gradient = `conic-gradient(${parts.join(", ")})`;
-  }
 
   const rowText = split || detailed ? "text-sm" : "text-[11px] sm:text-xs";
 

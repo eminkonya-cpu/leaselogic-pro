@@ -292,7 +292,7 @@ export function useGraceBalloonPlan() {
       monthModes: state.monthModes,
       balloons: state.balloons,
     }),
-    [state, optionTotal],
+    [state, optionTotal, supportSplit.total],
   );
 
   const result = useMemo(() => {
@@ -708,6 +708,7 @@ export function useGraceBalloonPlan() {
     planTermLabel,
     stitchPrimaryTotal,
     summary.customerTotalPayment,
+    supportSplit,
     summary.equalNormalInstallment,
     summary.payingMonthCount,
     summary.totalBalloon,
@@ -775,6 +776,7 @@ export function useGraceBalloonPlan() {
     summary,
     rows,
     supportCompare,
+    supportSplit.total,
     unsupportedInstallment,
   ]);
 

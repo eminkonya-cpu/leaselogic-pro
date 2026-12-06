@@ -41,14 +41,16 @@ export function BankUiProvider(props: {
     props.forceTheme ?? getDefaultUiTheme(),
   );
 
+  // forceTheme değişirse temayı render sırasında güncelle (effect içinde setState yerine).
+  const [prevForceTheme, setPrevForceTheme] = useState(props.forceTheme);
+  if (prevForceTheme !== props.forceTheme) {
+    setPrevForceTheme(props.forceTheme);
+    setThemeState(props.forceTheme ?? getDefaultUiTheme());
+  }
+
   useEffect(() => {
-    if (props.forceTheme) {
-      setThemeState(props.forceTheme);
-      return;
-    }
-    const next = getDefaultUiTheme();
-    setThemeState(next);
-    persistUiTheme(next);
+    if (props.forceTheme) return;
+    persistUiTheme(getDefaultUiTheme());
   }, [props.forceTheme]);
 
   useEffect(() => {

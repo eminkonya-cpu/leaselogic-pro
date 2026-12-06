@@ -104,12 +104,15 @@ export default function ForwardCalculator(props: {
     useCatalogSelection();
   const { categories: catalogCategories } = useCatalogCategories();
 
-  const params = {
-    ...sharedParams,
-    euroRate,
-    term: normalizeForwardTermMonths(sharedParams.term),
-  };
-  const supportSplit = resolveSupportSplit(params);
+  const params = useMemo(
+    () => ({
+      ...sharedParams,
+      euroRate,
+      term: normalizeForwardTermMonths(sharedParams.term),
+    }),
+    [sharedParams, euroRate],
+  );
+  const supportSplit = useMemo(() => resolveSupportSplit(params), [params]);
 
   useEffect(() => {
     migrateLegacyForwardTermInParams(setSharedParams);
@@ -364,7 +367,6 @@ export default function ForwardCalculator(props: {
     expenses,
     extraCostModes,
     supportSplit,
-    params.financingSupportEuro,
     params.downPaymentEuro,
     params.euroInterest,
     params.euroRate,

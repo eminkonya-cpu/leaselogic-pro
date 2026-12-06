@@ -311,11 +311,11 @@ export function computeLeasingPaymentPlan(raw: LeasingPlanInput): LeasingPlanRes
     const periodInterest = r === 0 ? 0 : openingBalance * r;
     const loanInstallment = mode === "paying" ? A : 0;
     const extraShare = mode === "paying" ? extraPerPaying : 0;
-    let normalInstallment = loanInstallment + extraShare;
+    const normalInstallment = loanInstallment + extraShare;
     const balloonPayment = balloon;
-    let totalPeriodPayment = normalInstallment + balloonPayment;
-    let principalPayment = loanInstallment + balloonPayment - periodInterest;
-    let closingBalance = openingBalance + periodInterest - loanInstallment - balloonPayment;
+    const totalPeriodPayment = normalInstallment + balloonPayment;
+    const principalPayment = loanInstallment + balloonPayment - periodInterest;
+    const closingBalance = openingBalance + periodInterest - loanInstallment - balloonPayment;
 
     if (closingBalance < -0.01) {
       return {

@@ -231,6 +231,7 @@ export function CalculatorApp({
         <div className="app-shell py-3 max-lg:py-2.5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- küçük statik PWA ikonu; servis çalışanıyla çevrimdışı da aynı dosya kullanılsın */}
               <img
                 src="/icons/apple-touch-icon.png"
                 alt=""
@@ -365,6 +366,7 @@ export function CalculatorApp({
 function SessionRestoringScreen() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-[#0B1F44] pt-[env(safe-area-inset-top)]">
+      {/* eslint-disable-next-line @next/next/no-img-element -- küçük statik PWA ikonu; servis çalışanıyla çevrimdışı da aynı dosya kullanılsın */}
       <img
         src="/icons/apple-touch-icon.png"
         alt=""
@@ -658,6 +660,7 @@ export function HomeClient() {
     <div className="min-h-dvh bg-[#EEF1F6]">
       <header className="border-b-2 border-[#D6A93A] bg-gradient-to-r from-[#071631] via-[#0B1F44] to-[#12305F] pt-[env(safe-area-inset-top)] text-white">
         <div className="mx-auto flex max-w-md items-center gap-3 px-4 py-4">
+          {/* eslint-disable-next-line @next/next/no-img-element -- küçük statik PWA ikonu; servis çalışanıyla çevrimdışı da aynı dosya kullanılsın */}
           <img
             src="/icons/apple-touch-icon.png"
             alt=""

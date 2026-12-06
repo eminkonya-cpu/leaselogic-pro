@@ -36,7 +36,7 @@ import {
   splitExtraExpenseAmounts,
 } from "@/lib/expenseSummaryLines";
 import { cn } from "@/lib/utils";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 export type ReverseCalcSlice = {
   catalogLines: CatalogLine[];
@@ -89,8 +89,10 @@ export default function ReverseCalculatorLayout(props: {
   const sym = isTry ? "₺" : "€";
   const rate = props.params.euroRate;
   const leg = isTry ? props.calc.tl : props.calc.euro;
-  const catalogAmount = (line: CatalogLine) =>
-    isTry ? line.priceEuro * rate : line.priceEuro;
+  const catalogAmount = useCallback(
+    (line: CatalogLine) => (isTry ? line.priceEuro * rate : line.priceEuro),
+    [isTry, rate],
+  );
   const allInTotal = isTry
     ? props.params.allInTotalEuro * rate
     : props.params.allInTotalEuro;
@@ -154,7 +156,6 @@ export default function ReverseCalculatorLayout(props: {
       allInTotal,
       catalogAmount,
       expenseAmounts,
-      financingSupportAmount,
       interestDiffForSummary,
       supportSplit,
       isTry,
