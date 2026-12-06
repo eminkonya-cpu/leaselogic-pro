@@ -10,7 +10,6 @@ import {
 } from "@/components/finance/PaymentFrequencySelector";
 import LeasingPaymentPlanCalculator from "@/components/finance/LeasingPaymentPlanCalculator";
 import ReverseCalculator from "@/components/finance/ReverseCalculator";
-import LoginRatesBar from "@/components/finance/LoginRatesBar";
 import { ReportAuthorProvider } from "@/components/finance/reports/ReportAuthorContext";
 import {
   BankUiProvider,
@@ -23,117 +22,19 @@ import {
   headerChipStateCls,
 } from "@/components/finance/ui/CalcFormChrome";
 import { cn } from "@/lib/utils";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  clearAuthHint,
-  getSupabaseBrowserClient,
-  hasStoredSupabaseSession,
-  isInvalidRefreshTokenError,
-  isSessionExpired,
-  isStoredSupabaseSessionExpired,
-  isSupabaseConfigured,
-  readAuthHint,
-  signOutLocally,
-  writeAuthHint,
-  type AuthHint,
-} from "@/lib/supabase";
+import { getSupabaseBrowserClient, signOutLocally } from "@/lib/supabase";
 import { usePersistentState } from "@/lib/usePersistentState";
-import type {
-  AuthChangeEvent,
-  Session,
-  SupabaseClient,
-} from "@supabase/supabase-js";
+import { AppFooter } from "@/components/app/AppFooter";
 import { MobileAppNav } from "@/components/app/MobileAppNav";
+import { useRouter } from "next/navigation";
 import {
   LoaderCircle,
   Landmark,
   LogOut,
-  ShieldAlert,
   UserCircle,
 } from "lucide-react";
-import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
-
-type AuthState =
-  | "loading"
-  | "signed_out"
-  | "authenticated"
-  | "inactive"
-  | "not_configured";
-
-const missingConfigMessage =
-  "Supabase ayarlari eksik. `.env.local` dosyasinda URL ve publishable key olmali.";
-
-type AccessCheckResult =
-  | {
-      allowed: true;
-      email: string;
-      canEditCatalog: boolean;
-    }
-  | {
-      allowed: false;
-      reason: string;
-      transient?: boolean;
-    };
-
-async function checkAuthorizedAccess(
-  supabase: SupabaseClient,
-  session: Session
-): Promise<AccessCheckResult> {
-  const email = session.user.email?.trim().toLowerCase();
-
-  if (!email) {
-    return {
-      allowed: false,
-      reason: "Bu hesabin e-posta bilgisi eksik gorunuyor.",
-    };
-  }
-
-  const { data, error } = await supabase
-    .from("authorized_users")
-    .select("is_active, can_edit_catalog")
-    .ilike("email", email)
-    .maybeSingle();
-
-  if (error) {
-    return {
-      allowed: false,
-      transient: true,
-      reason:
-        "Yetki tablosu okunamadi. Once `SUPABASE_SETUP.md` icindeki SQL adimini tamamla.",
-    };
-  }
-
-  if (!data) {
-    return {
-      allowed: false,
-      reason:
-        "Bu e-posta yetki listesinde yok. Supabase > Table Editor > authorized_users tablosuna ekleyin (is_active = true). Detay: SUPABASE_SETUP.md",
-    };
-  }
-
-  if (!data.is_active) {
-    return {
-      allowed: false,
-      reason:
-        "Bu hesap pasif. Supabase > authorized_users tablosunda is_active alanini true yapin.",
-    };
-  }
-
-  return {
-    allowed: true,
-    email,
-    canEditCatalog: Boolean(data.can_edit_catalog),
-  };
-}
+import { useEffect, useState } from "react";
 
 function StitchFooter() {
   return (
@@ -149,37 +50,6 @@ function StitchFooter() {
           <span>Gizlilik Politikası</span>
         </div>
       </div>
-    </footer>
-  );
-}
-
-function AppFooter() {
-  if (process.env.NODE_ENV !== "development") {
-    return null;
-  }
-
-  return (
-    <footer className="border-t border-blue-200 bg-blue-50/80 py-2 text-center text-[11px] font-bold text-blue-700">
-      <span className="text-blue-900">leaselogic-pro</span>
-      {" · "}
-      Bu seridi goruyorsaniz guncel kaynak kodu yukleniyor. Gormuyorsaniz:{" "}
-      <span className="whitespace-nowrap">
-        <code className="rounded bg-blue-100 px-1 text-blue-900">
-          cd leaselogic-pro
-        </code>{" "}
-        →{" "}
-        <code className="rounded bg-blue-100 px-1 text-blue-900">
-          rm -rf .next
-        </code>{" "}
-        sonra{" "}
-        <code className="rounded bg-blue-100 px-1 text-blue-900">
-          npm run dev
-        </code>{" "}
-        →{" "}
-        <code className="rounded bg-blue-100 px-1 text-blue-900">
-          http://127.0.0.1:3010
-        </code>
-      </span>
     </footer>
   );
 }
@@ -362,395 +232,56 @@ export function CalculatorApp({
   );
 }
 
-function SessionRestoringScreen() {
-  return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-[#0B1F44] pt-[env(safe-area-inset-top)]">
-      <img
-        src="/icons/apple-touch-icon.png"
-        alt=""
-        className="h-16 w-16 rounded-2xl"
-      />
-      <LoaderCircle className="h-6 w-6 animate-spin text-[#D6A93A]" aria-hidden />
-      <span className="text-sm font-semibold text-white/80">
-        Oturum kontrol ediliyor
-      </span>
-    </div>
-  );
-}
-
-export function HomeClient() {
-  const [authState, setAuthState] = useState<AuthState>(
-    isSupabaseConfigured ? "loading" : "not_configured"
-  );
-  const [bootstrapped, setBootstrapped] = useState(!isSupabaseConfigured);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState(
-    isSupabaseConfigured ? "" : missingConfigMessage
-  );
-  const [sessionEmail, setSessionEmail] = useState("");
-  const [canEditCatalog, setCanEditCatalog] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+export function HomeClient({
+  userEmail,
+  canEditCatalog,
+}: {
+  userEmail: string;
+  canEditCatalog: boolean;
+}) {
+  const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const authStateRef = useRef(authState);
-
-  authStateRef.current = authState;
-
-  useLayoutEffect(() => {
-    if (!isSupabaseConfigured) {
-      setBootstrapped(true);
-      return;
-    }
-
-    const hint = readAuthHint();
-    const storedSession = hasStoredSupabaseSession();
-    const storedExpired = isStoredSupabaseSessionExpired();
-
-    if (hint && storedSession && !storedExpired) {
-      setSessionEmail(hint.email);
-      setCanEditCatalog(hint.canEditCatalog);
-      setAuthState("authenticated");
-    } else if (storedSession) {
-      if (hint && storedExpired) {
-        clearAuthHint();
-      }
-      setAuthState("loading");
-    } else {
-      if (hint) {
-        clearAuthHint();
-      }
-      setAuthState("signed_out");
-    }
-
-    setBootstrapped(true);
-  }, []);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) {
-      return;
-    }
-
     const supabase = getSupabaseBrowserClient();
-
     if (!supabase) {
       return;
     }
 
-    let isMounted = true;
-    let recoveringSession = false;
-
-    const applySignedOut = () => {
-      clearAuthHint();
-      setAuthState("signed_out");
-      setSessionEmail("");
-      setCanEditCatalog(false);
-    };
-
-    const recoverInvalidSession = async () => {
-      if (recoveringSession) {
-        return;
-      }
-      recoveringSession = true;
-      try {
-        await signOutLocally(supabase);
-        if (!isMounted) {
-          return;
-        }
-        applySignedOut();
-        setMessage("");
-      } finally {
-        recoveringSession = false;
-      }
-    };
-
-    const syncSession = async (
-      session: Session | null,
-      event?: AuthChangeEvent,
-    ) => {
-      if (!isMounted) {
-        return;
-      }
-
-      if (!session) {
-        if (event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
-          return;
-        }
-
-        if (event === "SIGNED_OUT") {
-          applySignedOut();
-          return;
-        }
-
-        if (hasStoredSupabaseSession()) {
-          if (isStoredSupabaseSessionExpired()) {
-            return;
-          }
-          await recoverInvalidSession();
-          return;
-        }
-
-        applySignedOut();
-        return;
-      }
-
-      if (isSessionExpired(session) && event === "INITIAL_SESSION") {
-        return;
-      }
-
-      const alreadyIn = authStateRef.current === "authenticated";
-
-      if (
-        alreadyIn &&
-        (event === "TOKEN_REFRESHED" ||
-          event === "USER_UPDATED" ||
-          event === "INITIAL_SESSION")
-      ) {
-        return;
-      }
-
-      if (!alreadyIn && !readAuthHint()) {
-        setAuthState("loading");
-      }
-
-      const access = await Promise.race([
-        checkAuthorizedAccess(supabase, session).then((result) => ({
-          ...result,
-          timedOut: false as const,
-        })),
-        new Promise<{ timedOut: true }>((resolve) =>
-          setTimeout(() => resolve({ timedOut: true }), 8000),
-        ),
-      ]);
-
-      if (!isMounted) {
-        return;
-      }
-
-      if (access.timedOut) {
-        if (isSessionExpired(session)) {
-          await recoverInvalidSession();
-          return;
-        }
-        if (alreadyIn || readAuthHint()) {
-          setAuthState("authenticated");
-        }
-        return;
-      }
-
-      if (access.allowed) {
-        const hint: AuthHint = {
-          email: access.email ?? session.user.email ?? "",
-          canEditCatalog: access.canEditCatalog,
-        };
-        writeAuthHint(hint);
-        setAuthState("authenticated");
-        setMessage("");
-        setSessionEmail(hint.email);
-        setCanEditCatalog(hint.canEditCatalog);
-        return;
-      }
-
-      if (access.transient && (alreadyIn || readAuthHint())) {
-        if (isSessionExpired(session)) {
-          await recoverInvalidSession();
-          return;
-        }
-        setAuthState("authenticated");
-        return;
-      }
-
-      clearAuthHint();
-      setAuthState("inactive");
-      setSessionEmail("");
-      setCanEditCatalog(false);
-      setMessage(access.reason);
-      await signOutLocally(supabase);
-    };
-
+    // Baska sekmede cikis yapilirsa ya da oturum duserse giris sayfasina don.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      void syncSession(session, event);
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        router.replace("/login");
+        router.refresh();
+      }
     });
 
-    return () => {
-      isMounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
-  const handleSignIn = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const supabase = getSupabaseBrowserClient();
-
-    if (!supabase) {
-      setAuthState("not_configured");
-      setMessage("Supabase baglantisi bulunamadi.");
-      return;
-    }
-
-    setIsSubmitting(true);
-    setMessage("");
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    await signOutLocally(supabase);
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email: normalizedEmail,
-      password,
-    });
-
-    if (error) {
-      setMessage(
-        isInvalidRefreshTokenError(error)
-          ? "Oturum suresi dolmus. Tekrar giris yapin."
-          : error.message,
-      );
-      setAuthState("signed_out");
-    }
-
-    setIsSubmitting(false);
-  };
+    return () => subscription.unsubscribe();
+  }, [router]);
 
   const handleSignOut = async () => {
     const supabase = getSupabaseBrowserClient();
 
-    if (!supabase) {
-      return;
-    }
-
     setIsSigningOut(true);
-    clearAuthHint();
     try {
-      await supabase.auth.signOut();
+      await supabase?.auth.signOut();
     } catch {
-      await signOutLocally(supabase);
+      // ag hatasi: yerelde temizle
     } finally {
       await signOutLocally(supabase);
-      setAuthState("signed_out");
-      setSessionEmail("");
-      setCanEditCatalog(false);
-      setIsSigningOut(false);
+      router.replace("/login");
+      router.refresh();
     }
   };
 
-  if (
-    authState === "authenticated" ||
-    (authState === "loading" && Boolean(sessionEmail))
-  ) {
-    return (
-      <CalculatorApp
-        userEmail={sessionEmail}
-        canEditCatalog={canEditCatalog}
-        onSignOut={handleSignOut}
-        isSigningOut={isSigningOut}
-      />
-    );
-  }
-
-  if (!bootstrapped || authState === "loading") {
-    return <SessionRestoringScreen />;
-  }
-
   return (
-    <div className="min-h-dvh bg-[#EEF1F6]">
-      <header className="border-b-2 border-[#D6A93A] bg-gradient-to-r from-[#071631] via-[#0B1F44] to-[#12305F] pt-[env(safe-area-inset-top)] text-white">
-        <div className="mx-auto flex max-w-md items-center gap-3 px-4 py-4">
-          <img
-            src="/icons/apple-touch-icon.png"
-            alt=""
-            className="h-10 w-10 rounded-[10px]"
-          />
-          <div className="leading-tight">
-            <div className="text-base font-bold tracking-tight">LeaseLogic Pro</div>
-            <div className="text-xs font-medium text-[#A9B8D0]">
-              Giriş için yetkili hesap gerekir
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto flex min-h-[calc(100dvh-88px)] max-w-md items-center px-4 py-8">
-        <div className="w-full">
-          <Card className="border-[#DDE3EC] bg-white shadow-sm">
-            <CardHeader className="space-y-2 pb-2">
-              <LoginRatesBar />
-              <CardTitle>Giriş Yap</CardTitle>
-              <CardDescription>
-                Yönetici tarafından tanımlanan hesap bilgilerinizle oturum açın.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form className="space-y-4" onSubmit={handleSignIn}>
-                <div className="space-y-2">
-                  <label
-                    htmlFor="email"
-                    className="text-sm font-bold text-slate-700"
-                  >
-                    E-posta
-                  </label>
-                  <Input
-                    id="email"
-                    type="email"
-                    autoComplete="username"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="ornek@firma.com"
-                    required
-                    className="h-11"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label
-                    htmlFor="password"
-                    className="text-sm font-bold text-slate-700"
-                  >
-                    Şifre
-                  </label>
-                  <Input
-                    id="password"
-                    type="password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Şifrenizi girin"
-                    required
-                    className="h-11"
-                  />
-                </div>
-
-                {message ? (
-                  <Alert variant={authState === "inactive" ? "destructive" : "default"}>
-                    <ShieldAlert aria-hidden />
-                    <AlertTitle>
-                      {authState === "inactive"
-                        ? "Erişim kapalı"
-                        : "Bilgilendirme"}
-                    </AlertTitle>
-                    <AlertDescription>{message}</AlertDescription>
-                  </Alert>
-                ) : null}
-
-                <Button
-                  type="submit"
-                  className="h-11 w-full bg-[#0B1F44] text-white hover:bg-[#12305F]"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <LoaderCircle className="animate-spin" aria-hidden />
-                  ) : null}
-                  Giriş Yap
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </div>
-      </main>
-
-      <AppFooter />
-    </div>
+    <CalculatorApp
+      userEmail={userEmail}
+      canEditCatalog={canEditCatalog}
+      onSignOut={handleSignOut}
+      isSigningOut={isSigningOut}
+    />
   );
 }

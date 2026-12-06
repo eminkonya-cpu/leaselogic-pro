@@ -1,5 +1,7 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import {
+  clearSupabaseAuthStorage,
   isAuthNetworkError,
   isInvalidRefreshTokenError,
   signOutLocally,
@@ -66,13 +68,10 @@ export function getSupabaseBrowserClient() {
   attachInvalidRefreshTokenGuard();
 
   if (!browserClient) {
-    browserClient = createClient(supabaseUrl!, supabasePublishableKey!, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: false,
-      },
-    });
+    // Oturum cerezde tutulur; boylece sunucu (proxy + sayfa) da ayni oturumu
+    // dogrulayabilir. Eski localStorage oturumlari bir kez temizlenir.
+    clearSupabaseAuthStorage();
+    browserClient = createBrowserClient(supabaseUrl!, supabasePublishableKey!);
   }
 
   return browserClient;
